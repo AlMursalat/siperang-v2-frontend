@@ -47,9 +47,9 @@ export default function Borrowings() {
         ]);
 
         if (isMounted) {
-          setBorrowings(b.data);
-          setProducts(p.data);
-          setBorrowers(br.data);
+          setBorrowings(b.data.data || b.data || []);
+          setProducts(p.data.data || p.data || []);
+          setBorrowers(br.data.data || br.data || []);
         }
       } catch (err) {
         console.error(err);
@@ -64,21 +64,29 @@ export default function Borrowings() {
   }, []);
 
   // FILTER STATUS
-  const filteredBorrowings = borrowings.filter((b) => {
-    if (statusFilter === "all") return true;
-    return b.status === statusFilter;
-  });
+  const filteredBorrowings = Array.isArray(borrowings)
+    ? borrowings.filter((b) => {
+        if (statusFilter === "all") return true;
+        return b.status === statusFilter;
+      })
+    : [];
 
   // FILTER SEARCH
-  const filteredProducts = products.filter((p) =>
-    p.name.toLowerCase().includes(productSearch.toLowerCase())
-  );
+  const filteredProducts = Array.isArray(products)
+    ? products.filter((p) =>
+        p.name
+          ?.toLowerCase()
+          .includes(productSearch.toLowerCase())
+      )
+    : [];
 
-  const filteredBorrowers = borrowers.filter((b) =>
-    b.name.toLowerCase().includes(
-      borrowerSearch.toLowerCase()
-    )
-  );
+  const filteredBorrowers = Array.isArray(borrowers)
+    ? borrowers.filter((b) =>
+        b.name
+          ?.toLowerCase()
+          .includes(borrowerSearch.toLowerCase())
+      )
+    : [];
 
   // HANDLE INPUT
   const handleChange = (e) => {
@@ -97,8 +105,13 @@ export default function Borrowings() {
 
   // REFRESH
   const refreshData = async () => {
-    const res = await API.get("/borrowings");
-    setBorrowings(res.data);
+    try {
+      const res = await API.get("/borrowings");
+
+      setBorrowings(res.data.data || res.data || []);
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   // BORROW
@@ -160,8 +173,7 @@ export default function Borrowings() {
 
   // DELETE
   const handleDelete = async (id) => {
-    if (!confirm("Yakin ingin menghapus data ini?"))
-      return;
+    if (!confirm("Yakin ingin menghapus data ini?")) return;
 
     try {
       await API.delete(`/borrowings/${id}`);
@@ -484,7 +496,6 @@ export default function Borrowings() {
                   className="border-t hover:bg-gray-50 transition"
                 >
 
-                  {/* BARANG */}
                   <td className="p-4">
                     <div className="flex items-center gap-3">
 
@@ -505,12 +516,10 @@ export default function Borrowings() {
                     </div>
                   </td>
 
-                  {/* PEMINJAM */}
                   <td className="p-4 text-gray-700">
                     {b.borrower_name}
                   </td>
 
-                  {/* JUMLAH */}
                   <td className="p-4">
                     <span
                       className="
@@ -523,12 +532,10 @@ export default function Borrowings() {
                     </span>
                   </td>
 
-                  {/* PURPOSE */}
                   <td className="p-4 text-gray-600">
                     {b.purpose || "-"}
                   </td>
 
-                  {/* TGL */}
                   <td className="p-4 text-gray-600">
                     {formatDate(b.borrow_date)}
                   </td>
@@ -537,7 +544,6 @@ export default function Borrowings() {
                     {formatDate(b.return_date)}
                   </td>
 
-                  {/* STATUS */}
                   <td className="p-4">
                     {b.status === "borrowed" ? (
                       <div
@@ -564,7 +570,6 @@ export default function Borrowings() {
                     )}
                   </td>
 
-                  {/* AKSI */}
                   <td className="p-4">
                     <div className="flex justify-center gap-2">
 

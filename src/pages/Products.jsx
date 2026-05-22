@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
 import API from "../api/api";
-import { QRCodeCanvas } from "qrcode.react";
 
 import {
   Search,
   Trash2,
-  QrCode,
   Plus,
   MapPin,
   Boxes,
@@ -22,10 +20,6 @@ export default function Products() {
     condition: "baik",
   });
 
-  const BASE_URL = import.meta.env.VITE_BASE_URL;
-
-  const [selectedQR, setSelectedQR] = useState(null);
-
   // SEARCH + PAGINATION
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -41,7 +35,7 @@ export default function Products() {
         const res = await API.get("/products");
 
         if (isMounted) {
-          setProducts(res.data);
+          setProducts(res.data.data || []);
         }
       } catch (err) {
         console.error(err);
@@ -57,7 +51,7 @@ export default function Products() {
 
   const fetchProducts = async () => {
     const res = await API.get("/products");
-    setProducts(res.data);
+    setProducts(res.data.data || []);
   };
 
   // HANDLE INPUT
@@ -104,11 +98,6 @@ export default function Products() {
       console.error(err);
       alert("Gagal menghapus produk");
     }
-  };
-
-  // QR VALUE
-  const getQRValue = (product) => {
-    return `${BASE_URL}/borrow?product_id=${product.id}`;
   };
 
   // FILTER
@@ -302,7 +291,6 @@ export default function Products() {
                 <th className="p-4 text-left">Kategori</th>
                 <th className="p-4 text-left">Stok</th>
                 <th className="p-4 text-left">Lokasi</th>
-                <th className="p-4 text-center">QR</th>
                 <th className="p-4 text-center">Aksi</th>
               </tr>
             </thead>
@@ -335,20 +323,6 @@ export default function Products() {
                       <MapPin size={15} />
                       {p.location || "-"}
                     </div>
-                  </td>
-
-                  <td className="p-4 text-center">
-                    <button
-                      onClick={() => setSelectedQR(p)}
-                      className="
-                        bg-purple-600 hover:bg-purple-700
-                        text-white px-4 py-2 rounded-xl
-                        transition inline-flex items-center gap-2
-                      "
-                    >
-                      <QrCode size={17} />
-                      QR
-                    </button>
                   </td>
 
                   <td className="p-4 text-center">
@@ -454,32 +428,19 @@ export default function Products() {
               {p.location || "-"}
             </div>
 
-            <div className="flex gap-2 pt-2">
-
-              <button
-                onClick={() => setSelectedQR(p)}
-                className="
-                  flex-1
-                  bg-purple-600 hover:bg-purple-700
-                  text-white py-2 rounded-xl
-                  transition flex items-center justify-center gap-2
-                "
-              >
-                <QrCode size={17} />
-                QR
-              </button>
+            <div className="pt-2">
 
               <button
                 onClick={() => handleDelete(p.id)}
                 className="
-                  flex-1
+                  w-full
                   bg-red-500 hover:bg-red-600
                   text-white py-2 rounded-xl
                   transition flex items-center justify-center gap-2
                 "
               >
-                <Trash2 size={17} />
-                Hapus
+                  <Trash2 size={17} />
+                  Hapus
               </button>
 
             </div>
@@ -489,66 +450,6 @@ export default function Products() {
 
       </div>
 
-      {/* QR MODAL */}
-      {selectedQR && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-
-          <div
-            className="
-              bg-white rounded-3xl shadow-2xl
-              w-full max-w-sm
-              p-6 text-center
-              animate-fadeIn
-            "
-          >
-
-            <div className="flex justify-center mb-3">
-              <div className="bg-purple-100 text-purple-700 p-4 rounded-2xl">
-                <QrCode size={28} />
-              </div>
-            </div>
-
-            <h3 className="text-xl font-bold text-gray-800">
-              {selectedQR.name}
-            </h3>
-
-            <p className="text-sm text-gray-500 mt-1 mb-5">
-              Scan QR untuk melakukan peminjaman barang
-            </p>
-
-            {/* QR CENTER */}
-            <div className="flex justify-center items-center mb-5">
-              <div className="bg-white p-4 rounded-2xl border shadow-sm">
-                <QRCodeCanvas
-                  value={getQRValue(selectedQR)}
-                  size={220}
-                />
-              </div>
-            </div>
-
-            <div className="bg-gray-50 border rounded-xl p-3 mb-5">
-              <p className="text-xs text-gray-500 break-all">
-                {getQRValue(selectedQR)}
-              </p>
-            </div>
-
-            <button
-              onClick={() => setSelectedQR(null)}
-              className="
-                w-full
-                bg-blue-600 hover:bg-blue-700
-                text-white font-medium
-                py-3 rounded-xl
-                transition
-              "
-            >
-              Tutup
-            </button>
-
-          </div>
-
-        </div>
-      )}
     </div>
   );
 }

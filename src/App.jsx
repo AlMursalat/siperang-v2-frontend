@@ -8,11 +8,14 @@ import Dashboard from "./pages/Dashboard";
 import Products from "./pages/Products";
 import Borrowers from "./pages/Borrowers";
 import Borrowings from "./pages/Borrowings";
-import BorrowViaQR from "./pages/BorrowViaQR";
+
+// HALAMAN PEMINJAMAN MANDIRI
+import SelfBorrow from "./pages/SelfBorrow";
 
 import Navbar from "./components/Navbar";
 import Sidebar from "./components/Sidebar";
 
+// ================= ADMIN LAYOUT =================
 function AdminLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -26,7 +29,7 @@ function AdminLayout({ children }) {
 
   return (
     <div className="min-h-screen bg-gray-100">
-      
+
       {/* SIDEBAR */}
       <Sidebar
         isOpen={sidebarOpen}
@@ -57,24 +60,21 @@ function AdminLayout({ children }) {
   );
 }
 
+// ================= APP ROUTES =================
 function App() {
   return (
     <BrowserRouter>
       <Routes>
 
-        {/* =========================
-            PUBLIC ROUTES
-        ========================= */}
+        {/* ================= PUBLIC ROUTES ================= */}
 
         {/* LOGIN */}
         <Route path="/login" element={<Login />} />
 
-        {/* QR BORROW PUBLIC */}
-        <Route path="/borrow" element={<BorrowViaQR />} />
+        {/* PEMINJAMAN MANDIRI */}
+        <Route path="/borrow" element={<SelfBorrow />} />
 
-        {/* =========================
-            PROTECTED ADMIN ROUTES
-        ========================= */}
+        {/* ================= PROTECTED ADMIN ROUTES ================= */}
 
         {/* DASHBOARD */}
         <Route
